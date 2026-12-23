@@ -20,6 +20,33 @@ By using this toolkit you acknowledge that you understand these risks and will u
 
 ---
 
+## Security considerations (OWASP Top 10)
+
+This is an MCP server that exposes high-impact Active Directory tools to AI agents. The following maps relevant risks from the **OWASP Top 10:2025** (web applications) and the **OWASP Top 10 for LLM Applications** to the current design and recommended mitigations.
+
+| Risk | Relevance to adpwn-tools | Current state / Recommended mitigation |
+|------|--------------------------|----------------------------------------|
+| **A01 Broken Access Control** | The server exposes powerful write tools (DCSync, GenericAll, RBCD, password reset, etc.). Any client that can reach the MCP server can call them. | Default transport is **stdio** (local process). If you enable HTTP (`mcp.run(transport="streamable-http")`), put it behind strong authentication, network controls, and allow-lists. Never expose the server to untrusted networks. |
+| **A02 Security Misconfiguration** | Running with excessive privileges, default Neo4j credentials, or leaving the HTTP transport open. | Prefer stdio. Document and enforce least-privilege for the process that runs `server.py`. Change default Neo4j passwords. |
+| **A03 Software Supply Chain Failures** | Depends on `fastmcp`, `ldap3`, BloodyAD, Certipy, NetExec, cryptography, etc. | Pin versions in a lockfile or constraints file. Audit dependencies regularly. Prefer system packages or pipx where possible. |
+| **A04 Cryptographic Failures** | Credentials and NTLM hashes are passed as arguments and may appear in process lists, logs, or agent context. | Avoid logging full arguments. Prefer short-lived lab credentials. Do not commit credentials. |
+| **A05 Injection** | Generic runners (`bloodyad_run`, `nxc_run`, `certipy_run`) accept free-form extra arguments / subcommands that are passed to subprocesses. | Input is shell-split but still powerful. Treat the MCP server as a privileged component; restrict who can call it. |
+| **A07 Authentication Failures** | The MCP server itself has no built-in authentication. | Rely on the transport (stdio = local user, or an authenticated reverse proxy / MCP gateway for HTTP). |
+| **A08 Software or Data Integrity Failures** | Restore journals are plain JSON written to `/tmp`. | Journals are for operator use. Protect the host and `/tmp`. Validate journal content before replaying. |
+| **A09 Security Logging and Alerting Failures** | Tool calls are not centrally logged by the server. | Add external logging (MCP gateway, process accounting, or a wrapper) for audit trails, especially for write tools. |
+| **A10 Mishandling of Exceptional Conditions** | Subprocess wrappers and LDAP operations can fail partially. | Wrappers return structured results. Operators must still verify system state after failures. Restore journals help for successful writes. |
+| **LLM Excessive Agency / Prompt Injection** | An agent that can call these tools can perform real AD changes if the prompt is manipulated or the agent is overly permissive. | Run the server only in authorized labs. Use agent-level controls (tool allow-lists, human-in-the-loop for writes, scope limits). The server instructions already warn about authorized use only. |
+
+**Practical recommendations**
+- Keep the default **stdio** transport for local use.
+- If HTTP is required, terminate TLS and enforce authentication in front of the server.
+- Run the process as a low-privilege user with network access only to the intended lab targets.
+- Log all tool invocations externally.
+- Prefer read-only tools (`*_writable`, `*_find`, `nxc_users`, etc.) during reconnaissance; require explicit confirmation for write tools.
+- Always keep restore journals and test the restore path in the lab.
+
+---
+
 ## Capabilities
 
 | Family | Tools | Purpose |
