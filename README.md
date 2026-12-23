@@ -105,7 +105,7 @@ Exposed tool families:
 - **bloodyad_*** — bloodyAD subprocess wrappers
 - **autobloody_*** — pathfinding against BloodHound Neo4j
 - **certipy_*** — AD CS enumeration and abuse (find / req / auth)
-- **nxc_*** — NetExec scalable LDAP/SMB enumeration and roasting
+- **nxc_*** — NetExec scalable LDAP/SMB enumeration, roasting, and BloodHound collection (`nxc_bloodhound`)
 
 ---
 
@@ -163,4 +163,4 @@ never stored); the restore step will warn and skip.
 | `server.py` | **Added** – FastMCP server |
 | `test_client.py` | **Added** – MCP client sketch |
 | `certipy_tool.py` | **Added** – Certipy wrapper |
-| `netexec_tool.py` | **Added** – NetExec wrapper |
+| `netexec_tool.py` | **Added** – NetExec wrapper (incl. BloodHound collection) |
