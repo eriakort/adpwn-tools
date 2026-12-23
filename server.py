@@ -232,6 +232,13 @@ def nxc_asreproast(
     return netexec_tool.nxc_asreproast(host, username, password, output)
 
 @mcp.tool
+def nxc_bloodhound(
+    host: str, username: str, password: str, collection: str = "All"
+) -> dict:
+    """Collect BloodHound data via NetExec LDAP (--bloodhound --collection)."""
+    return netexec_tool.nxc_bloodhound(host, username, password, collection)
+
+@mcp.tool
 def nxc_ldap(
     host: str, username: str, password: str, extra: str = ""
 ) -> dict:
