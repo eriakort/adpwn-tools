@@ -2,6 +2,24 @@
 
 BloodyAD + aclpwn AD privilege-escalation MCP toolkit.
 
+An MCP server that exposes Active Directory privilege-escalation primitives and modern pentesting tool wrappers so AI agents can perform authorized LDAP/ACL, AD CS, and enumeration work against lab or engagement targets. All write operations produce reversible restore journals.
+
+---
+
+## Capabilities
+
+| Family | Tools | Purpose |
+|--------|-------|---------|
+| **adpwn_*** | `adpwn_add_generic_all`, `adpwn_add_dcsync`, `adpwn_add_group_member`, `adpwn_remove_group_member`, `adpwn_set_owner`, `adpwn_set_password`, `adpwn_add_rbcd`, `adpwn_add_addmember_priv`, `adpwn_restore_journal` | Vendored LDAP ACL primitives (GenericAll, DCSync, RBCD, group membership, WriteOwner, ForceChangePassword). Every write produces a `.restore` journal. |
+| **bloodyad_*** | `bloodyad_writable`, `bloodyad_object`, `bloodyad_search`, `bloodyad_run` | Subprocess wrappers for BloodyAD (CravateRouge). Full PtH support. |
+| **autobloody_*** | `autobloody_run` | Pathfinding / exploitation against a BloodHound Neo4j instance. |
+| **certipy_*** | `certipy_find`, `certipy_req`, `certipy_auth`, `certipy_run` | AD CS enumeration and abuse (ESC paths) via Certipy (Oliver Lyak / ly4k). |
+| **nxc_*** | `nxc_users`, `nxc_kerberoast`, `nxc_asreproast`, `nxc_bloodhound`, `nxc_ldap`, `nxc_run` | NetExec (Pennyw0rth) for scalable LDAP/SMB enumeration, Kerberoasting, AS-REP roasting, and BloodHound data collection. |
+
+All tools are exposed through a single FastMCP server (`server.py`). Agents can list tools and call them via the standard MCP protocol (stdio or HTTP).
+
+**Safety:** Use only against authorized lab or engagement targets. Write operations are journaled for easy rollback.
+
 ---
 
 ## Acknowledgements
@@ -39,7 +57,8 @@ adpwn-tools/          ← clone / push this whole folder
 ├── server.py         ← FastMCP server entry point
 ├── test_client.py    ← minimal MCP client sketch
 ├── examples/
-│   └── bloodhound_to_autobloody.py  ← end-to-end collection + pathfinding example
+│   ├── bloodhound_to_autobloody.py      ← direct-wrapper end-to-end example
+│   └── mcp_bloodhound_autobloody.py   ← pure-MCP client end-to-end example
 ├── setup.py
 ├── requirements.txt
 └── README.md
@@ -66,6 +85,7 @@ pip install -e .          # installs the package + ldap3 + fastmcp + bloodyAD
 pip install autobloody
 pip install certipy-ad    # or: apt install certipy-ad
 pipx install netexec      # or: apt install netexec
+pip install mcp           # for the pure-MCP client examples
 ```
 
 After activation, use `python server.py` / `python test_client.py` as normal.
@@ -102,32 +122,31 @@ Then point your MCP client (Claude Desktop, Cursor, etc.) at:
 }
 ```
 
-Exposed tool families:
-- **adpwn_*** — vendored LDAP primitives (GenericAll, DCSync, RBCD, group membership, owner, password reset, restore)
-- **bloodyad_*** — bloodyAD subprocess wrappers
-- **autobloody_*** — pathfinding against BloodHound Neo4j
-- **certipy_*** — AD CS enumeration and abuse (find / req / auth)
-- **nxc_*** — NetExec scalable LDAP/SMB enumeration, roasting, and BloodHound collection (`nxc_bloodhound`)
-
 ---
 
-## End-to-end example: BloodHound collection → autobloody
+## End-to-end examples: BloodHound collection → autobloody
 
-See `examples/bloodhound_to_autobloody.py`.
+Two versions are provided:
 
-Typical flow:
+1. **Direct wrappers** — `examples/bloodhound_to_autobloody.py`  
+   Imports the Python modules directly. Useful for scripting outside MCP.
+
+2. **Pure MCP** — `examples/mcp_bloodhound_autobloody.py`  
+   Talks only to the FastMCP server over stdio. Demonstrates how an agent (or any MCP client) would drive the same flow.
+
+Typical flow (both scripts):
 
 ```bash
 # 1. Collect data (JSON files land in cwd)
-python examples/bloodhound_to_autobloody.py   # or call the functions yourself
+python examples/mcp_bloodhound_autobloody.py
 
-# 2. Import bloodhound_data.zip into BloodHound / Neo4j
+# 2. Import bloodhound_data.zip (or the raw *.json) into BloodHound / Neo4j
 #    (GUI Upload Data, or bloodhound-python)
 
-# 3. Once Neo4j is populated, autobloody can find and optionally apply paths
+# 3. Once Neo4j is populated, autobloody finds (and optionally applies) paths
 ```
 
-The example script pauses so you can import the zip before calling autobloody. Adjust `dbsource` / `dbtarget` to the exact BloodHound name labels (usually `USER@DOMAIN` and `DOMAIN`, case-sensitive).
+The pure-MCP script launches `server.py` itself via stdio, lists tools, calls `nxc_bloodhound`, pauses for the import step, then calls `autobloody_run`. Adjust the constants at the top of the file for your lab. BloodHound names are case-sensitive (usually `USER@DOMAIN` and `DOMAIN`).
 
 ---
 
@@ -186,4 +205,5 @@ never stored); the restore step will warn and skip.
 | `test_client.py` | **Added** – MCP client sketch |
 | `certipy_tool.py` | **Added** – Certipy wrapper |
 | `netexec_tool.py` | **Added** – NetExec wrapper (incl. BloodHound collection) |
-| `examples/bloodhound_to_autobloody.py` | **Added** – end-to-end collection + pathfinding example |
+| `examples/bloodhound_to_autobloody.py` | **Added** – direct-wrapper end-to-end example |
+| `examples/mcp_bloodhound_autobloody.py` | **Added** – pure-MCP client end-to-end example |
