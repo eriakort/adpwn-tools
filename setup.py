@@ -11,6 +11,7 @@ setup(
     install_requires=[
         "ldap3>=2.9",
         "bloodyAD",
+        "fastmcp>=4.1",
     ],
     extras_require={
         "autobloody": ["autobloody"],
