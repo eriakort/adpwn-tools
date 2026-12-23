@@ -4,14 +4,27 @@ BloodyAD + aclpwn AD privilege-escalation MCP toolkit.
 
 ---
 
+## Acknowledgements
+
+This toolkit builds on the excellent work of:
+
+- **BloodyAD** — CravateRouge (Baptiste Crepin) — https://github.com/CravateRouge/bloodyAD
+- **aclpwn.py / Invoke-ACLPwn** — Fox-IT — https://github.com/fox-it/aclpwn.py
+- **Certipy** — Oliver Lyak (ly4k) — https://github.com/ly4k/Certipy
+- **NetExec** (nxc) — Pennyw0rth community (successor to CrackMapExec) — https://github.com/Pennyw0rth/NetExec
+
+The vendored LDAP primitives and MCP wrappers are original to this project; the underlying techniques and reference implementations belong to the authors above.
+
+---
+
 ## Directory layout (self-contained)
 
 ```
 adpwn-tools/          ← clone / push this whole folder
-├── adpwn/            ← vendored LDAP-primitive library (NEW – previously missing)
+├── adpwn/            ← vendored LDAP-primitive library
 │   ├── __init__.py
 │   ├── config.py     ← Identity, connect_ldap, AuthError
-│   ├── primitives.py ← raw LDAP ACL operations (grant_full_control, grant_dcsync …)
+│   ├── primitives.py ← raw LDAP ACL operations
 │   ├── exploitation.py ← ExploitState / restore-journal writer
 │   └── restore.py    ← RestoreOperation / RestoreException
 ├── tools/
@@ -21,6 +34,8 @@ adpwn-tools/          ← clone / push this whole folder
 ├── adpwn_tools.py    ← async MCP tool functions
 ├── autobloody_tool.py ← subprocess wrapper for autobloody
 ├── bloodyad_tool.py  ← subprocess wrapper for bloodyAD
+├── certipy_tool.py   ← subprocess wrapper for Certipy (AD CS)
+├── netexec_tool.py   ← subprocess wrapper for NetExec (nxc)
 ├── server.py         ← FastMCP server entry point
 ├── test_client.py    ← minimal MCP client sketch
 ├── setup.py
@@ -45,8 +60,10 @@ source .venv/bin/activate
 
 pip install -U pip
 pip install -e .          # installs the package + ldap3 + fastmcp + bloodyAD
-# optional
+# optional additional tools
 pip install autobloody
+pip install certipy-ad    # or: apt install certipy-ad
+pipx install netexec      # or: apt install netexec
 ```
 
 After activation, use `python server.py` / `python test_client.py` as normal.
@@ -82,6 +99,13 @@ Then point your MCP client (Claude Desktop, Cursor, etc.) at:
   }
 }
 ```
+
+Exposed tool families:
+- **adpwn_*** — vendored LDAP primitives (GenericAll, DCSync, RBCD, group membership, owner, password reset, restore)
+- **bloodyad_*** — bloodyAD subprocess wrappers
+- **autobloody_*** — pathfinding against BloodHound Neo4j
+- **certipy_*** — AD CS enumeration and abuse (find / req / auth)
+- **nxc_*** — NetExec scalable LDAP/SMB enumeration and roasting
 
 ---
 
@@ -138,3 +162,5 @@ never stored); the restore step will warn and skip.
 | `bloodyad_tool.py` | Unchanged |
 | `server.py` | **Added** – FastMCP server |
 | `test_client.py` | **Added** – MCP client sketch |
+| `certipy_tool.py` | **Added** – Certipy wrapper |
+| `netexec_tool.py` | **Added** – NetExec wrapper |
