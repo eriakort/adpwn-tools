@@ -1,7 +1,7 @@
 """
 adpwn-tools MCP server
 Exposes BloodyAD-style LDAP privilege-escalation primitives
-and the bloodyAD / autobloody subprocess wrappers.
+and the bloodyAD / autobloody / Certipy / NetExec subprocess wrappers.
 
 All write operations produce a restore journal.
 Use only against authorized lab or engagement targets.
@@ -12,6 +12,8 @@ from fastmcp import FastMCP
 import adpwn_tools
 import bloodyad_tool
 import autobloody_tool
+import certipy_tool
+import netexec_tool
 
 mcp = FastMCP(
     "adpwn-tools",
@@ -171,6 +173,77 @@ def autobloody_run(
         password=password, domain=domain, username=username,
         dburi=dburi, dbuser=dbuser, yes=yes
     )
+
+# ---------- Certipy (AD CS) wrappers — by Oliver Lyak (ly4k) ----------
+
+@mcp.tool
+def certipy_find(
+    host: str, domain: str, username: str, password: str,
+    vulnerable: bool = True, enabled: bool = True
+) -> dict:
+    """Enumerate AD CS configuration and vulnerable templates (ESC1-ESC17)."""
+    return certipy_tool.certipy_find(
+        host, domain, username, password, vulnerable, enabled
+    )
+
+@mcp.tool
+def certipy_req(
+    host: str, domain: str, username: str, password: str,
+    ca: str, template: str, upn: str = ""
+) -> dict:
+    """Request a certificate from a (vulnerable) template."""
+    return certipy_tool.certipy_req(
+        host, domain, username, password, ca, template, upn
+    )
+
+@mcp.tool
+def certipy_auth(
+    pfx: str, password: str = ""
+) -> dict:
+    """Authenticate with a certificate (pass-the-cert) to obtain TGT / NTLM hash."""
+    return certipy_tool.certipy_auth(pfx, password)
+
+@mcp.tool
+def certipy_run(subcommand: str) -> dict:
+    """Generic Certipy runner."""
+    return certipy_tool.certipy_run(subcommand)
+
+# ---------- NetExec (nxc) wrappers — Pennyw0rth community ----------
+
+@mcp.tool
+def nxc_users(
+    host: str, username: str, password: str
+) -> dict:
+    """Enumerate domain users via NetExec LDAP."""
+    return netexec_tool.nxc_users(host, username, password)
+
+@mcp.tool
+def nxc_kerberoast(
+    host: str, username: str, password: str, output: str = "kerberoast.txt"
+) -> dict:
+    """Kerberoast via NetExec LDAP."""
+    return netexec_tool.nxc_kerberoast(host, username, password, output)
+
+@mcp.tool
+def nxc_asreproast(
+    host: str, username: str, password: str, output: str = "asreproast.txt"
+) -> dict:
+    """AS-REP roast via NetExec LDAP."""
+    return netexec_tool.nxc_asreproast(host, username, password, output)
+
+@mcp.tool
+def nxc_ldap(
+    host: str, username: str, password: str, extra: str = ""
+) -> dict:
+    """Generic NetExec LDAP runner."""
+    return netexec_tool.nxc_ldap(host, username, password, extra)
+
+@mcp.tool
+def nxc_run(
+    protocol: str, host: str, username: str, password: str, extra: str = ""
+) -> dict:
+    """Generic NetExec runner for any protocol (smb, ldap, winrm, …)."""
+    return netexec_tool.nxc_run(protocol, host, username, password, extra)
 
 if __name__ == "__main__":
     mcp.run()  # stdio by default; use mcp.run(transport="streamable-http") for HTTP
