@@ -21,6 +21,8 @@ adpwn-tools/          ← clone / push this whole folder
 ├── adpwn_tools.py    ← async MCP tool functions
 ├── autobloody_tool.py ← subprocess wrapper for autobloody
 ├── bloodyad_tool.py  ← subprocess wrapper for bloodyAD
+├── server.py         ← FastMCP server entry point
+├── test_client.py    ← minimal MCP client sketch
 ├── setup.py
 ├── requirements.txt
 └── README.md
@@ -32,11 +34,53 @@ Everything is self-contained inside this repo — no sibling directories needed.
 
 ## Installation
 
+### Recommended: virtual environment (required on Kali / PEP 668 systems)
+
+Modern Debian-based systems (including Kali) mark the system Python as externally managed. Do **not** use `--break-system-packages`.
+
 ```bash
-pip install -e .           # installs adpwn package + entry point
-pip install ldap3          # only hard runtime dependency
-pip install bloodyAD       # for bloodyad_tool.py
-pip install autobloody     # optional – for autobloody_tool.py
+# From the cloned adpwn-tools directory
+python3 -m venv .venv
+source .venv/bin/activate
+
+pip install -U pip
+pip install -e .          # installs the package + ldap3 + fastmcp + bloodyAD
+# optional
+pip install autobloody
+```
+
+After activation, use `python server.py` / `python test_client.py` as normal.
+
+### Alternative: pipx (CLI only)
+
+```bash
+pipx install -e .
+```
+
+### Notes
+- `bloodyAD` currently pulls `cryptography==44.0.2`. If you also have packages that require `cryptography>=45` (e.g. `joserfc`), you may see a resolver warning. The toolkit itself works; pin or upgrade carefully inside the venv if you need both.
+- Pass-the-hash over pure LDAP (ldap3) has limitations; prefer the bloodyAD / autobloody subprocess wrappers for full PtH coverage.
+
+---
+
+## MCP server
+
+```bash
+# inside the activated venv
+python server.py
+```
+
+Then point your MCP client (Claude Desktop, Cursor, etc.) at:
+
+```json
+{
+  "mcpServers": {
+    "adpwn-tools": {
+      "command": "/absolute/path/to/.venv/bin/python",
+      "args": ["/absolute/path/to/server.py"]
+    }
+  }
+}
 ```
 
 ---
@@ -92,3 +136,5 @@ never stored); the restore step will warn and skip.
 | `adpwn_cli.py` | No functional changes (parameter was already `target`) |
 | `autobloody_tool.py` | Unchanged |
 | `bloodyad_tool.py` | Unchanged |
+| `server.py` | **Added** – FastMCP server |
+| `test_client.py` | **Added** – MCP client sketch |
