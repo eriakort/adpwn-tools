@@ -6,6 +6,20 @@ An MCP server that exposes Active Directory privilege-escalation primitives and 
 
 ---
 
+## Security Disclaimer
+
+**This toolkit is intended for authorized security testing only.**
+
+- Use it solely against systems and domains for which you have explicit written permission (lab environments, red-team engagements with a signed rules-of-engagement document, or your own infrastructure).
+- Unauthorized use against systems you do not own or have permission to test is illegal and may result in criminal or civil liability.
+- The authors and contributors accept no responsibility or liability for misuse of this software.
+- Write operations create restore journals to aid cleanup, but you are solely responsible for validating changes and restoring systems to their original state.
+- Always test in isolated lab environments before any production use.
+
+By using this toolkit you acknowledge that you understand these risks and will use it only for lawful, authorized purposes.
+
+---
+
 ## Capabilities
 
 | Family | Tools | Purpose |
