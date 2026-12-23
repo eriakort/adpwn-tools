@@ -38,6 +38,8 @@ adpwn-tools/          ← clone / push this whole folder
 ├── netexec_tool.py   ← subprocess wrapper for NetExec (nxc)
 ├── server.py         ← FastMCP server entry point
 ├── test_client.py    ← minimal MCP client sketch
+├── examples/
+│   └── bloodhound_to_autobloody.py  ← end-to-end collection + pathfinding example
 ├── setup.py
 ├── requirements.txt
 └── README.md
@@ -109,6 +111,26 @@ Exposed tool families:
 
 ---
 
+## End-to-end example: BloodHound collection → autobloody
+
+See `examples/bloodhound_to_autobloody.py`.
+
+Typical flow:
+
+```bash
+# 1. Collect data (JSON files land in cwd)
+python examples/bloodhound_to_autobloody.py   # or call the functions yourself
+
+# 2. Import bloodhound_data.zip into BloodHound / Neo4j
+#    (GUI Upload Data, or bloodhound-python)
+
+# 3. Once Neo4j is populated, autobloody can find and optionally apply paths
+```
+
+The example script pauses so you can import the zip before calling autobloody. Adjust `dbsource` / `dbtarget` to the exact BloodHound name labels (usually `USER@DOMAIN` and `DOMAIN`, case-sensitive).
+
+---
+
 ## CLI quick-start
 
 ```bash
@@ -164,3 +186,4 @@ never stored); the restore step will warn and skip.
 | `test_client.py` | **Added** – MCP client sketch |
 | `certipy_tool.py` | **Added** – Certipy wrapper |
 | `netexec_tool.py` | **Added** – NetExec wrapper (incl. BloodHound collection) |
+| `examples/bloodhound_to_autobloody.py` | **Added** – end-to-end collection + pathfinding example |
