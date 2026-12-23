@@ -55,6 +55,22 @@ def nxc_asreproast(
     return nxc_ldap(host, username, password, f"--asreproast {output}", timeout)
 
 
+def nxc_bloodhound(
+    host: str,
+    username: str,
+    password: str,
+    collection: str = "All",
+    timeout: int = 600,
+) -> dict:
+    """Collect BloodHound data via nxc ldap --bloodhound --collection.
+
+    Default collection is 'All'. Common alternatives: DCOnly, Session, etc.
+    Outputs JSON files in the current directory for import into BloodHound.
+    """
+    extra = f"--bloodhound --collection {collection}"
+    return nxc_ldap(host, username, password, extra, timeout)
+
+
 def nxc_smb(
     host: str,
     username: str,
